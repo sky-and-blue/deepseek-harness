@@ -9,15 +9,24 @@ Realtime voice conversation capability seam (`ctx.realtime`): provider registry,
 `ctx.realtime` is a `RealtimeRegistry` (`Service` subclass). It carries one `Config` field, `provider`, that pins the selected provider when more than one is registered and `available()`. The same field is overridden by `$DSH_REALTIME_PROVIDER`; operational env overrides are equivalent to the config field, not a hidden priority chain.
 
 ```ts
+import { Service } from '@deepseek-ai/cordis'
+import z from '@deepseek-ai/schemastery'
+
 declare module '@deepseek-ai/cordis' {
   interface Context { realtime: RealtimeRegistry }
 }
 
 class RealtimeRegistry extends Service {
-  static Config: z<RealtimeConfig> // { provider?: string }
+  static Config = z.object({ provider: z.string() })
 
-  registerProvider(provider: RealtimeProvider): () => void
-  start(options: RealtimeSessionStartOptions): Promise<RealtimeSession>
+  // For type signatures, see packages/realtime/realtime/src/types.ts.
+  registerProvider(provider: unknown): () => void {
+    throw new Error('see src/index.ts')
+  }
+  async start(options: unknown): Promise<unknown> {
+    throw new Error('see src/index.ts')
+    return null
+  }
 }
 ```
 

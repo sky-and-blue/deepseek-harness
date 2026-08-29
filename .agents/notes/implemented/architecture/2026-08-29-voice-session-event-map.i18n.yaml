@@ -3,4 +3,4 @@
 # after editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-08-29-voice-session-event-map.md
 2026-08-29-voice-session-event-map.md: ab399589e3caafdbd83f651fd51fb8a8045ca8ef
-2026-08-29-voice-session-event-map.zh.md: d1a30ebe5d14b8cd2d793b146d45fbc87a468ed0
+2026-08-29-voice-session-event-map.zh.md: 320e3984048803e1a373eaa6edba0c0afb590cec

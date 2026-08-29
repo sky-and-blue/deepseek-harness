@@ -1,5 +1,7 @@
 # Realtime Voice MVP — Known i18n and README Drift
 
+[English](realtime-voice-mvp-known-issues.md) | 中文
+
 Status: known issues
 
 This MVP branch (`feat/realtime-voice-mvp`) ships the realtime voice conversation capability seam (`ctx.realtime` + bridge tool `tool-voice` + `voice/*` session events) with the two MVP packages plus two Agent Notes. The MVP landing in this branch intentionally does NOT translate two doc-sync gate failures, because the project's bilingual workflow uses `dsh-translate-docs`, which is user-invoked only (`docs/AGENTS.md`).
