@@ -1675,6 +1675,25 @@ Depends on: [`LocalConfig`](#deepseek-aidsh-pwsh-local)
 
 Source: [`packages/shell/pwsh-sandbox/src/index.ts:40`](../packages/shell/pwsh-sandbox/src/index.ts)
 
+<a id="deepseek-aidsh-realtime"></a>
+
+## `@deepseek-ai/dsh-realtime`
+
+```ts config-catalog
+/**
+ * Config for the realtime seam. `provider` pins which provider wins when more than one is
+ * registered and usable; omitted = auto-select when exactly one usable. Operational env
+ * overrides feed the SAME field (`DSH_REALTIME_PROVIDER`) rather than introduce a hidden
+ * priority chain.
+ */
+export interface RealtimeConfig {
+  /** Explicit realtime provider id; omitted = auto-select when exactly one usable. */
+  readonly provider?: string
+}
+```
+
+Source: [`packages/realtime/realtime/src/index.ts:90`](../packages/realtime/realtime/src/index.ts)
+
 <a id="deepseek-aidsh-repeat-tool-reminder"></a>
 
 ## `@deepseek-ai/dsh-repeat-tool-reminder`
@@ -3069,6 +3088,30 @@ export interface Config {
 ```
 
 Source: [`packages/todo/tool-todo/src/index.ts:29`](../packages/todo/tool-todo/src/index.ts)
+
+<a id="deepseek-aidsh-tool-voice"></a>
+
+## `@deepseek-ai/dsh-tool-voice`
+
+Requires: `tools` · `realtime` · `agents`
+
+```ts config-catalog
+/** Tool config. `defaultMode` is the fallback when the model omits `mode`; `mode` is
+ * the only config the model-facing surface exposes today (a future `defaultSampleRate`
+ * would land here too). */
+export interface Config {
+  /** Default mode for `voice_start` when the model omits `mode` (`realtime` keeps the
+   * audio transport open; `push-to-talk` only opens the microphone on user key-down). */
+  readonly defaultMode?: VoiceStartMode
+}
+
+/** Mode accepted by `voice_start`. `realtime` keeps the audio transport open and
+ * streams both directions concurrently; `push-to-talk` only opens the microphone
+ * while the user holds a key (the Provider owns the key-down/key-up plumbing). */
+export type VoiceStartMode = 'realtime' | 'push-to-talk'
+```
+
+Source: [`packages/realtime/tool-voice/src/index.ts:98`](../packages/realtime/tool-voice/src/index.ts)
 
 <a id="deepseek-aidsh-tool-web"></a>
 

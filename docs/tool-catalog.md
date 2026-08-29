@@ -39,6 +39,7 @@ This table connects model-visible tool names to the plugin package and service s
 | `@deepseek-ai/dsh-tool-jobs` | `job_kill`, `job_list`, `job_output` | `ctx.tools`, `ctx.jobs`, `ctx.systemPrompt` | `tool/call`, `tool/result`, `user/message via agent.inject() for background completion notices` | - | The kind-agnostic background-job controller: background bash commands, PTY sends, and subagents are read, listed, and killed through the same three tools. Loading the plugin attaches the controller that arms producers' `ctx.jobs.start()`. |
 | `@deepseek-ai/dsh-experimental-tool-agent-team` | `followup_task`, `interrupt_agent`, `list_agents`, `send_message`, `spawn_teammate`, `team_task_create`, `team_task_get`, `team_task_list`, `team_task_update`, `wait_agent` | `ctx.tools`, `ctx.systemPrompt`, `ctx.agentTeams`, `an exact live Team member Agent` | `tool/call`, `team/member`, `team/message/queued`, `team/message/delivered`, `team/task`, `tool/result` | - | All ten tools are scoped to implicit Team Leads and durable teammates. The shipped dsh-base bundle keeps the package disabled; the documented Agent Teams profile patch enables it while disabling the legacy continuable-child control names. |
 | `@deepseek-ai/dsh-tool-todo` | `todo_write` | `ctx.tools`, `owning Agent session` | `tool/call`, `todo/write`, `tool/result` | - | todo_write is session-owned state; UIs render the latest todo/write event as a checklist. `allowParallelInProgress` is required with no default, so the catalog states its choice: `true`, whose description invites several `in_progress` items. A deployment choosing `false` receives the same tool with a description asking for exactly one active task. |
+| `@deepseek-ai/dsh-tool-voice` | `voice_start`, `voice_stop` | `ctx.tools`, `ctx.realtime`, `ctx.agents`, `a calling Agent with a live Session` | `tool/call`, `voice/session-start`, `voice/user-turn`, `voice/assistant-message (recorded by the Provider through speak)`, `voice/user-interrupt`, `voice/session-end`, `user/message with source.kind=voice`, `tool/result` | - | voice_start opens a RealtimeSession and bridges ASR transcripts into the agent turn loop via agent.followup() (the bridge is the single writer of voice/* events and the only place where voice evidence becomes model-visible input). Barge-in calls session.interrupt() and agent.cancel({ kind: "user" }) and appends voice/user-interrupt; voice_stop closes the session and emits voice/session-end with reason "user-stop". Audio bytes ride on ctx.attachments and are referenced by VoiceAudioRef (a branded AttachmentId); SESSION_FORMAT_VERSION does not bump. |
 | `@deepseek-ai/dsh-tool-workflow` | `workflow` | `ctx.tools`, `ctx.workflowEngine`, `ctx.systemPrompt`, `a calling Agent (exec.agent parents the script children)` | `tool/call`, `tool/result` | - | - |
 | `@deepseek-ai/dsh-tool-web` | `web_fetch`, `web_search` | `ctx.tools`, `ctx.web`, `ctx.systemPrompt` | `tool/call`, `tool/result` | - | web_search and web_fetch keep provider selection behind ctx.web so model-visible schemas stay stable across backend swaps. |
 
@@ -2131,6 +2132,53 @@ Record and update a structured task list for the current work. Send the ENTIRE l
 Source: [`packages/todo/tool-todo/src/index.ts`](../packages/todo/tool-todo/src/index.ts)
 
 todo_write is session-owned state; UIs render the latest todo/write event as a checklist. `allowParallelInProgress` is required with no default, so the catalog states its choice: `true`, whose description invites several `in_progress` items. A deployment choosing `false` receives the same tool with a description asking for exactly one active task.
+
+<a id="deepseek-aidsh-tool-voice"></a>
+
+## `@deepseek-ai/dsh-tool-voice`
+
+### `voice_start`
+
+Open a realtime voice conversation with the user. The call returns immediately with a session id; transcripts land in the next model-visible turn as `user/message` events with `source.kind = "voice"`, and the agent's text replies are played back through the registered provider. Barge-in (the user speaks during TTS) is supported: the bridge cancels the in-flight synthesis and emits a new turn carrying the interrupting utterance.
+
+Pair every call with `voice_stop` when the user exits the conversation or the agent has nothing more to say. The session closes when the provider reports it done, when `voice_stop` is called, or when the calling agent is torn down — whichever comes first.
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "mode": {
+      "type": "string",
+      "description": "Voice-session mode. `realtime` keeps the audio transport open and streams both directions concurrently; `push-to-talk` opens the microphone only while the user holds a key (the provider owns key plumbing).",
+      "enum": [
+        "realtime",
+        "push-to-talk"
+      ]
+    },
+    "duration_limit_s": {
+      "type": "number",
+      "description": "Auto-close the session after this many seconds of no activity. Defaults to no limit; the bridge closes on its own when the provider reports idle past this threshold."
+    }
+  }
+}
+```
+
+Source: [`packages/realtime/tool-voice/src/index.ts`](../packages/realtime/tool-voice/src/index.ts)
+
+### `voice_stop`
+
+Close the active voice session on this agent. No-op when no session is open. The session emits `voice/session-end { reason: "user-stop" }` on close; the caller may resume the conversation with `voice_start` immediately afterwards.
+
+```json
+{
+  "type": "object",
+  "properties": {}
+}
+```
+
+Source: [`packages/realtime/tool-voice/src/index.ts`](../packages/realtime/tool-voice/src/index.ts)
+
+voice_start opens a RealtimeSession and bridges ASR transcripts into the agent turn loop via agent.followup() (the bridge is the single writer of voice/* events and the only place where voice evidence becomes model-visible input). Barge-in calls session.interrupt() and agent.cancel({ kind: "user" }) and appends voice/user-interrupt; voice_stop closes the session and emits voice/session-end with reason "user-stop". Audio bytes ride on ctx.attachments and are referenced by VoiceAudioRef (a branded AttachmentId); SESSION_FORMAT_VERSION does not bump.
 
 <a id="deepseek-aidsh-tool-workflow"></a>
 

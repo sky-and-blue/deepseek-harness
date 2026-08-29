@@ -1282,6 +1282,25 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
     ],
   },
   {
+    key: 'realtime',
+    summary: 'The realtime voice conversation service.',
+    description: 'The realtime voice conversation service. Registered as `ctx.realtime` (one instance per context).\n\nSelection semantics (resolved at `start()` time, never order-dependent):\n\n- A configured id that is registered and `available()` → that provider.\n- A configured id not registered → `REALTIME_PROVIDER_CONFIGURED_MISSING`.\n- A configured id registered but unavailable → `REALTIME_PROVIDER_CONFIGURED_UNAVAILABLE`.\n- No id configured, exactly one registered usable provider → that provider.\n- No id configured, multiple usable providers → `REALTIME_PROVIDER_AMBIGUOUS`.\n- No id configured, no usable provider → `REALTIME_PROVIDER_UNAVAILABLE`.',
+    methods: [
+      {
+        signature: 'registerProvider(provider: RealtimeProvider): () => void',
+        description: 'Register a realtime provider. Throws RealtimeError `REALTIME_DUPLICATE_PROVIDER` if its id is already registered. Returns a disposer; disposed with the calling fiber.',
+        parameters: [{ name: 'provider', description: 'the provider; its `id` is the registry key.' }],
+        returns: 'the disposer that unregisters the provider.',
+      },
+      {
+        signature: 'async start(options: RealtimeSessionStartOptions): Promise<RealtimeSession>',
+        description: 'Open one realtime voice session on the selected provider. Resolves the provider at call time with the selection rules above; throws RealtimeError when the capability cannot run. The returned RealtimeSession owns its lifecycle; the caller (a tool-consumer plugin) is responsible for `close()` on shutdown and for forwarding the typed events to the session log via `ctx.sessions`.',
+        parameters: [{ name: 'options', description: 'agent identity, mode, and audio transport options.' }],
+        returns: 'the provider\'s live session.',
+      },
+    ],
+  },
+  {
     key: 'sandbox',
     summary: 'Abstract process-sandbox service.',
     description: 'Abstract process-sandbox service. confine must return enforcing argv or fail closed at wrap or runner-execution time; silent unconfined passthrough is forbidden. Functional probes arbitrate multi-runner chains and may be skipped for a sole candidate, whose own refusal remains the fail-closed end.',
@@ -4591,6 +4610,42 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export interface ReadResultView {\n    card: \'read\';\n    title?: string;\n    path: string;\n    offset: number;\n    lines: ReadFileLine[];\n    totalLines: number;\n    lang?: string;\n    content?: ContentBlock[];\n}',
   },
   {
+    name: 'RealtimeAudioOptions',
+    declaration: 'export interface RealtimeAudioOptions {\n    readonly input: boolean;\n    readonly output: boolean;\n    readonly format: \'pcm\' | \'opus\';\n    readonly sampleRate?: 16000 | 24000 | 48000;\n}',
+  },
+  {
+    name: 'RealtimeProvider',
+    declaration: 'export interface RealtimeProvider {\n    readonly id: string;\n    available(): boolean;\n    start(options: RealtimeSessionStartOptions): Promise<RealtimeSession>;\n}',
+  },
+  {
+    name: 'RealtimeSession',
+    declaration: 'export interface RealtimeSession {\n    readonly id: string;\n    readonly providerId: string;\n    close(): Promise<void>;\n    interrupt(): void;\n    speak(text: string, signal?: AbortSignal): Promise<VoiceAudioRef>;\n    onTranscript(handler: (event: RealtimeSessionTranscriptEvent) => void): () => void;\n    onBargeIn(handler: (event: RealtimeSessionBargeInEvent) => void): () => void;\n    onError(handler: (event: RealtimeSessionErrorEvent) => void): () => void;\n    onClose(handler: (event: RealtimeSessionCloseEvent) => void): () => void;\n}',
+  },
+  {
+    name: 'RealtimeSessionBargeInEvent',
+    declaration: 'export interface RealtimeSessionBargeInEvent {\n    readonly atMs: number;\n}',
+  },
+  {
+    name: 'RealtimeSessionCloseEvent',
+    declaration: 'export interface RealtimeSessionCloseEvent {\n    readonly reason: \'user-stop\' | \'idle\' | \'barge-in\' | \'error\';\n    readonly durationMs: number;\n    readonly code?: string;\n}',
+  },
+  {
+    name: 'RealtimeSessionErrorEvent',
+    declaration: 'export interface RealtimeSessionErrorEvent {\n    readonly error: Error;\n}',
+  },
+  {
+    name: 'RealtimeSessionMode',
+    declaration: 'export type RealtimeSessionMode = \'realtime\' | \'push-to-talk\';',
+  },
+  {
+    name: 'RealtimeSessionStartOptions',
+    declaration: 'export interface RealtimeSessionStartOptions {\n    readonly agent: Agent;\n    readonly mode: RealtimeSessionMode;\n    readonly audio: RealtimeAudioOptions;\n    readonly signal?: AbortSignal;\n}',
+  },
+  {
+    name: 'RealtimeSessionTranscriptEvent',
+    declaration: 'export interface RealtimeSessionTranscriptEvent {\n    readonly text: string;\n    readonly partial: boolean;\n    readonly audioRef?: VoiceAudioRef;\n    readonly tStartMs: number;\n    readonly tEndMs?: number;\n}',
+  },
+  {
     name: 'ReasoningBlock',
     declaration: 'export interface ReasoningBlock {\n    type: \'reasoning\';\n    text: string;\n}',
   },
@@ -5897,6 +5952,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'WebBootBatchPhase',
     declaration: 'export type WebBootBatchPhase = \'bootstrap\' | \'application\';',
+  },
+  {
+    name: 'VoiceAudioRef',
+    declaration: 'export type VoiceAudioRef = AttachmentId;',
   },
   {
     name: 'WebBootEntry',

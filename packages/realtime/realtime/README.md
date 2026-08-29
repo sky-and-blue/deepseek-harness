@@ -45,19 +45,7 @@ The seam owns **no** session events; the bridge tool (`tool-voice`) is the singl
 
 ## Model Experience
 
-### Request context and condition
-
-#### What the model sees
-
-The voice seam contributes two model-facing tools (`voice_start`, `voice_stop`) through the [`tool-voice`](../tool-voice/README.md) Consumer package, plus the `source: { kind: 'voice' }` discriminator on `user/message` events it bridges. The seam itself is not directly model-visible; its surface is the provider selection error codes surfaced through tool execution metadata.
-
-##### Verbatim text for this field, when needed
-
-The tool description of `voice_start` is owned by the `tool-voice` package and not duplicated here.
-
-#### Token effect
-
-Zero direct token effect: this package does not emit any `system-prompt` sections or tool schemas. The Consumer package owns prompt-side effects.
+Indirectly, through [`tool-voice`](../tool-voice/README.md).
 
 #### KV Cache effect
 

@@ -2,5 +2,5 @@
 # side as of the last confirmed-consistent state. Both languages carry equal authority;
 # after editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-08-29-realtime-voice-capability-seam.md
-2026-08-29-realtime-voice-capability-seam.md: 3e71ae99ee8742cac5caf962c837666b15ceba56
-2026-08-29-realtime-voice-capability-seam.zh.md: 2c7d74b11820546c57ff85cf1767912eb329ff97
+2026-08-29-realtime-voice-capability-seam.md: f50fabcd5345c8dc5e2aa17f914b8ec9c9fb2119
+2026-08-29-realtime-voice-capability-seam.zh.md: 9a08aba60ccf0d2094853a5f0e330d31fb7ba947

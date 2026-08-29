@@ -1,0 +1,57 @@
+# `@deepseek-ai/dsh-realtime`
+
+[English](README.md) | 中文
+
+实时语音会话能力 seam（`ctx.realtime`）：provider 注册表、会话生命周期、转写 / 打断 / 关闭事件词汇，以及与 [`ctx.web`](../../web/web/README.zh.md) 共享的选择语义。Service Definition 在本包；providers 在兄弟包；Consumers（model-facing tools）在同 group 的 `tool-*` 包。音频字节不在本包——它们承载于 `ctx.attachments`，通过 `VoiceAudioRef`（品牌化的 `AttachmentId`）被引用。
+
+## Service API
+
+`ctx.realtime` is a `RealtimeRegistry` (`Service` subclass). It carries one `Config` field, `provider`, that pins the selected provider when more than one is registered and `available()`. The same field is overridden by `$DSH_REALTIME_PROVIDER`; operational env overrides are equivalent to the config field, not a hidden priority chain.
+
+```ts
+declare module '@deepseek-ai/cordis' {
+  interface Context { realtime: RealtimeRegistry }
+}
+
+class RealtimeRegistry extends Service {
+  static Config: z<RealtimeConfig> // { provider?: string }
+
+  registerProvider(provider: RealtimeProvider): () => void
+  start(options: RealtimeSessionStartOptions): Promise<RealtimeSession>
+}
+```
+
+`RealtimeProvider` and `RealtimeSession` are declared in [`./src/types.ts`](./src/types.ts); providers implement `RealtimeProvider`, Consumers (or future UI clients) consume `RealtimeSession`. Selection semantics:
+
+- configured id registered and `available()` → that provider
+- configured id not registered → `REALTIME_PROVIDER_CONFIGURED_MISSING`
+- configured id registered but `available() === false` → `REALTIME_PROVIDER_CONFIGURED_UNAVAILABLE`
+- no configured id, exactly one registered usable provider → that provider
+- no configured id, multiple usable providers → `REALTIME_PROVIDER_AMBIGUOUS`
+- no configured id, no usable provider → `REALTIME_PROVIDER_UNAVAILABLE`
+
+## Events
+
+The seam owns **no** session events; the bridge tool (`tool-voice`) is the single writer of `voice/*` session events and of `user/message` for voice. Provider failure modes surface through `RealtimeSession.onError`; `RealtimeSession.onClose` always fires exactly once with `{ reason: 'user-stop' | 'idle' | 'barge-in' | 'error', durationMs, code? }`. The seam does not publish a registry observation stream and carries no independent runtime invariant (see [`./src/invariant.ts`](./src/invariant.ts)).
+
+## Extension points
+
+| Goal | Mechanism |
+|---|---|
+| Add a new realtime provider (Realtime API vendor) | implement `RealtimeProvider`, register via `ctx.realtime.registerProvider` |
+| Add a model-facing voice tool (push-to-talk, conference mode) | new Consumer package under `packages/realtime/tool-*`; depend only on `@deepseek-ai/dsh-realtime` |
+| Capture audio bytes durably | reuse `ctx.attachments`; reference via `VoiceAudioRef` |
+| Surface a new session event | add to `SessionEventMap` with `ignorable: true` in the envelope; SESSION_FORMAT_VERSION does not bump |
+
+## Model Experience
+
+间接地，通过 [`tool-voice`](../tool-voice/README.zh.md)。
+
+#### KV Cache effect
+
+Independent: `ctx.realtime` registers no system-prompt section or tool schema, so it does not change the request prefix. A second provider that registers under the same id would replace the same prefix-anchor (id-keyed registration) without breaking an already-reusable prefix; provider availability is unchanged across requests.
+
+## Known Limitations and Deferred Work
+
+- **Provider selection with mixed modalities** — the seam treats `mode: 'realtime' | 'push-to-talk'` as the only axis; a future provider that supports only `push-to-talk` will silently fail `available()` for `mode: 'realtime'` callers. Deferred until a second provider exposes a different mode set.
+- **Per-session VAD tuning** — VAD threshold is a Provider-level config (`Config.apiKey` style), not a per-`start()` option; a session-level override would require extending `RealtimeSessionStartOptions`. Deferred until a Provider ships a per-session knob.
