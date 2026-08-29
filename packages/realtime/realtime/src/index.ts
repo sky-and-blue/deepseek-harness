@@ -16,7 +16,20 @@ import type { Agent } from '@deepseek-ai/dsh-agent'
 import { HarnessError } from '@deepseek-ai/dsh-llm'
 import type { AttachmentId } from '@deepseek-ai/dsh-attachment'
 import type { RealtimeProvider, RealtimeSession, RealtimeSessionStartOptions } from './types.ts'
+import type {} from './events.ts'
 export type { RealtimeSessionTranscriptEvent, RealtimeSessionErrorEvent, RealtimeSessionCloseEvent, RealtimeSessionBargeInEvent } from './types.ts'
+export type {
+  VoiceAudioRef as VoiceAudioRefType,
+  VoiceSessionMode,
+  VoiceSessionEndReason,
+  VoiceUserTurnEvent,
+  VoiceUserChunkEvent,
+  VoiceAssistantChunkEvent,
+  VoiceAssistantMessageEvent,
+  VoiceUserInterruptEvent,
+  VoiceSessionStartEvent,
+  VoiceSessionEndEvent,
+} from './events.ts'
 
 export type {
   RealtimeProvider,

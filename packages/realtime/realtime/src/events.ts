@@ -13,10 +13,8 @@
  * @module @deepseek-ai/dsh-realtime/events
  */
 
-import type { AttachmentId } from '@deepseek-ai/dsh-attachment'
-
-/** Reference to durable audio bytes persisted by the configured attachment backend. */
-export type VoiceAudioRef = AttachmentId
+export type { VoiceAudioRef } from './index.ts'
+import type { VoiceAudioRef } from './index.ts'
 
 /**
  * Mode in which the realtime voice session ran. Mirrors `RealtimeSessionMode` from
@@ -45,7 +43,10 @@ export interface VoiceUserTurnEvent {
   readonly audioRef: VoiceAudioRef
   readonly transcript: string
   readonly tStartMs: number
-  readonly tEndMs: number
+  /** Optional: providers that emit a finalized transcript before the audio capture
+   * is fully flushed may omit this; replays with it absent render the transcript
+   * at `tStartMs` only. */
+  readonly tEndMs?: number
 }
 
 /**
