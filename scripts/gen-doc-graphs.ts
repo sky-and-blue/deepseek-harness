@@ -589,6 +589,15 @@ const SERVICE_ROLES: ServiceRole[] = [
     note: 'Search and fetch providers register into one ctx.web seam; tool-web owns the stable model-facing names.',
   },
   {
+    key: 'realtime',
+    pkg: 'realtime',
+    title: 'Realtime voice conversation provider registry',
+    mode: 'seam',
+    implementations: [],
+    consumers: ['tool-voice'],
+    note: 'Realtime providers (OpenAI Realtime and follow-ups) register into one ctx.realtime seam; tool-voice owns the stable model-facing names voice_start / voice_stop and is the single writer of voice/* session events and the only place where voice evidence becomes model-visible input.',
+  },
+  {
     key: 'spillStore',
     pkg: 'spill',
     title: 'Spill storage seam',

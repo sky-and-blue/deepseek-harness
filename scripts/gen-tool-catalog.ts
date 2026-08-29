@@ -64,6 +64,8 @@ import * as ToolTeam from '@deepseek-ai/dsh-experimental-tool-agent-team'
 import * as ToolTodo from '@deepseek-ai/dsh-tool-todo'
 import * as ToolSubagent from '@deepseek-ai/dsh-tool-subagent'
 import { registerListSubagentModels } from '../packages/subagent/tool-subagent/src/list-models.ts'
+import RealtimeRegistry from '@deepseek-ai/dsh-realtime'
+import * as ToolVoice from '@deepseek-ai/dsh-tool-voice'
 import * as ToolWeb from '@deepseek-ai/dsh-tool-web'
 import VmWorkflowEngine from '@deepseek-ai/dsh-workflow-worker-thread'
 import * as ToolRalph from '@deepseek-ai/dsh-tool-ralph'
@@ -579,6 +581,20 @@ const TOOL_PACKAGES: ToolPackage[] = [
     },
     note:
       'todo_write is session-owned state; UIs render the latest todo/write event as a checklist. `allowParallelInProgress` is required with no default, so the catalog states its choice: `true`, whose description invites several `in_progress` items. A deployment choosing `false` receives the same tool with a description asking for exactly one active task.',
+  },
+  {
+    pkg: '@deepseek-ai/dsh-tool-voice',
+    dir: 'tool-voice',
+    source: 'packages/realtime/tool-voice/src/index.ts',
+    requires: ['ctx.tools', 'ctx.realtime', 'ctx.agents', 'a calling Agent with a live Session'],
+    writes: ['tool/call', 'voice/session-start', 'voice/user-turn', 'voice/assistant-message (recorded by the Provider through speak)', 'voice/user-interrupt', 'voice/session-end', 'user/message with source.kind=voice', 'tool/result'],
+    async mount(ctx) {
+      await ctx.plugin(AgentRegistry)
+      await ctx.plugin(RealtimeRegistry)
+      await ctx.plugin(ToolVoice)
+    },
+    note:
+      'voice_start opens a RealtimeSession and bridges ASR transcripts into the agent turn loop via agent.followup() (the bridge is the single writer of voice/* events and the only place where voice evidence becomes model-visible input). Barge-in calls session.interrupt() and agent.cancel({ kind: "user" }) and appends voice/user-interrupt; voice_stop closes the session and emits voice/session-end with reason "user-stop". Audio bytes ride on ctx.attachments and are referenced by VoiceAudioRef (a branded AttachmentId); SESSION_FORMAT_VERSION does not bump.',
   },
   {
     pkg: '@deepseek-ai/dsh-tool-workflow',

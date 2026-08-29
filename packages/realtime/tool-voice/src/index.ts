@@ -96,6 +96,8 @@ export const inject = ['tools', 'realtime', 'agents']
  * the only config the model-facing surface exposes today (a future `defaultSampleRate`
  * would land here too). */
 export interface Config {
+  /** Default mode for `voice_start` when the model omits `mode` (`realtime` keeps the
+   * audio transport open; `push-to-talk` only opens the microphone on user key-down). */
   readonly defaultMode?: VoiceStartMode
 }
 
@@ -115,17 +117,9 @@ export function apply(ctx: Context, config: Config): void {
   ctx.tools.register(defineTool({
     name: 'voice_start',
     description: [
-      'Open a realtime voice conversation with the user. The call returns immediately',
-      'with a session id; transcripts land in the next model-visible turn as `user/message`',
-      'events with `source.kind = "voice"`, and the agent\'s text replies are played',
-      'back through the registered provider. Barge-in (the user speaks during TTS) is',
-      'supported: the bridge cancels the in-flight synthesis and emits a new turn carrying',
-      'the interrupting utterance.',
+      'Open a realtime voice conversation with the user. The call returns immediately with a session id; transcripts land in the next model-visible turn as `user/message` events with `source.kind = "voice"`, and the agent\'s text replies are played back through the registered provider. Barge-in (the user speaks during TTS) is supported: the bridge cancels the in-flight synthesis and emits a new turn carrying the interrupting utterance.',
       '',
-      'Pair every call with `voice_stop` when the user exits the conversation or the',
-      'agent has nothing more to say. The session closes when the provider reports it',
-      'done, when `voice_stop` is called, or when the calling agent is torn down —',
-      'whichever comes first.',
+      'Pair every call with `voice_stop` when the user exits the conversation or the agent has nothing more to say. The session closes when the provider reports it done, when `voice_stop` is called, or when the calling agent is torn down — whichever comes first.',
     ].join('\n'),
     parameters: {
       mode: {
@@ -265,9 +259,7 @@ export function apply(ctx: Context, config: Config): void {
   ctx.tools.register(defineTool({
     name: 'voice_stop',
     description: [
-      'Close the active voice session on this agent. No-op when no session is open.',
-      'The session emits `voice/session-end { reason: "user-stop" }` on close; the',
-      'caller may resume the conversation with `voice_start` immediately afterwards.',
+      'Close the active voice session on this agent. No-op when no session is open. The session emits `voice/session-end { reason: "user-stop" }` on close; the caller may resume the conversation with `voice_start` immediately afterwards.',
     ].join('\n'),
     parameters: {},
     output: {

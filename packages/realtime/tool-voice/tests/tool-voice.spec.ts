@@ -167,7 +167,7 @@ describe('voice_start registration', () => {
     await ctx.plugin(toolVoice, {})
     const result = await executeTool(ctx, undefined as unknown as Agent, 'voice_start', {})
     expect(result.isError).toBe(true)
-    expect(result.error.message).toMatch(/requires an active agent/)
+    expect(result.error?.message ?? '').toMatch(/requires an active agent/)
   })
 })
 
@@ -276,6 +276,6 @@ describe('seam error path', () => {
     await ctx.plugin(toolVoice, {})
     const result = await executeTool(ctx, agent.agent, 'voice_start', {})
     expect(result.isError).toBe(true)
-    expect(result.error.message).toMatch(/no usable realtime provider/)
+    expect(result.error?.message ?? '').toMatch(/no usable realtime provider/)
   })
 })

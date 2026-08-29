@@ -88,6 +88,7 @@ export type RealtimeErrorCode =
  * priority chain.
  */
 export interface RealtimeConfig {
+  /** Explicit realtime provider id; omitted = auto-select when exactly one usable. */
   readonly provider?: string
 }
 
