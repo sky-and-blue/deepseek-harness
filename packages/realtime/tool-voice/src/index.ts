@@ -87,9 +87,10 @@ function bridgeForAgent(agent: object | undefined): ActiveBridge | undefined {
 export const name = 'tool-voice'
 /** Services this plugin depends on. `tools` provides `defineTool` and the tool registry;
  * `realtime` owns `ctx.realtime.start()` and the provider registry; `agents` is the
- * bridge target (every call site reads `exec.agent`); `sessions` is the durable log
- * the voice evidence and bridged user messages land on. */
-export const inject = ['tools', 'realtime', 'agents', 'sessions']
+ * bridge target (every call site reads `exec.agent`); voice events append to the
+ * calling agent's session log directly (`agent.session.append`), so this plugin does
+ * not depend on the Cordis `sessions` service. */
+export const inject = ['tools', 'realtime', 'agents']
 
 /** Tool config. `defaultMode` is the fallback when the model omits `mode`; `mode` is
  * the only config the model-facing surface exposes today (a future `defaultSampleRate`
@@ -299,5 +300,3 @@ void (null as unknown as ToolExecution)
 void TOOL_ABORTED
 void (null as unknown as HarnessError)
 void (null as unknown as VoiceAssistantMessageEvent)
-
-export default apply
