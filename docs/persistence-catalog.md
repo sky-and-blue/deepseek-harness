@@ -1040,6 +1040,85 @@ Source: [`packages/core/session/src/types.ts:228`](../packages/core/session/src/
 
 Source: [`packages/core/session/src/types.ts:249`](../packages/core/session/src/types.ts)
 
+### `voice/*`
+
+<a id="voiceassistant-chunk--log-only"></a>
+
+#### `voice/assistant-chunk` — log-only
+
+```ts persistence-catalog
+/** TTS delta for one assistant reply. */
+'voice/assistant-chunk': VoiceAssistantChunkEvent
+```
+
+Source: [`packages/realtime/realtime/src/events.ts:139`](../packages/realtime/realtime/src/events.ts)
+
+<a id="voiceassistant-message--log-only"></a>
+
+#### `voice/assistant-message` — log-only
+
+```ts persistence-catalog
+/** Durable counterpart of the agent's text reply: synthesized audio and final text. */
+'voice/assistant-message': VoiceAssistantMessageEvent
+```
+
+Source: [`packages/realtime/realtime/src/events.ts:141`](../packages/realtime/realtime/src/events.ts)
+
+<a id="voicesession-end--log-only"></a>
+
+#### `voice/session-end` — log-only
+
+```ts persistence-catalog
+/** Bracket close: realtime voice session ended. */
+'voice/session-end': VoiceSessionEndEvent
+```
+
+Source: [`packages/realtime/realtime/src/events.ts:133`](../packages/realtime/realtime/src/events.ts)
+
+<a id="voicesession-start--log-only"></a>
+
+#### `voice/session-start` — log-only
+
+```ts persistence-catalog
+/** Bracket open: realtime voice session began. */
+'voice/session-start': VoiceSessionStartEvent
+```
+
+Source: [`packages/realtime/realtime/src/events.ts:131`](../packages/realtime/realtime/src/events.ts)
+
+<a id="voiceuser-chunk--log-only"></a>
+
+#### `voice/user-chunk` — log-only
+
+```ts persistence-catalog
+/** Interim ASR delta while the user is still speaking. */
+'voice/user-chunk': VoiceUserChunkEvent
+```
+
+Source: [`packages/realtime/realtime/src/events.ts:135`](../packages/realtime/realtime/src/events.ts)
+
+<a id="voiceuser-interrupt--log-only"></a>
+
+#### `voice/user-interrupt` — log-only
+
+```ts persistence-catalog
+/** Barge-in: the user interrupted an in-flight TTS synthesis. */
+'voice/user-interrupt': VoiceUserInterruptEvent
+```
+
+Source: [`packages/realtime/realtime/src/events.ts:143`](../packages/realtime/realtime/src/events.ts)
+
+<a id="voiceuser-turn--log-only"></a>
+
+#### `voice/user-turn` — log-only
+
+```ts persistence-catalog
+/** Finalized user utterance with the durable audio reference and canonical transcript. */
+'voice/user-turn': VoiceUserTurnEvent
+```
+
+Source: [`packages/realtime/realtime/src/events.ts:137`](../packages/realtime/realtime/src/events.ts)
+
 ### `web/*`
 
 <a id="webdeepseek-search-llm-request--log-only"></a>
