@@ -2,5 +2,5 @@
 # side as of the last confirmed-consistent state. Both languages carry equal authority;
 # after editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-08-29-voice-session-event-map.md
-2026-08-29-voice-session-event-map.md: ab399589e3caafdbd83f651fd51fb8a8045ca8ef
-2026-08-29-voice-session-event-map.zh.md: 320e3984048803e1a373eaa6edba0c0afb590cec
+2026-08-29-voice-session-event-map.md: 8c277d7483779d01501dc25eda69beaedcb64cd7
+2026-08-29-voice-session-event-map.zh.md: d92bb2c048002ae8854985ed381756ff56278f77

@@ -5946,16 +5946,16 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export interface VerifiedWebhookDelivery<K extends string = string> {\n    readonly kind: K;\n    readonly source: WebhookSourceId;\n    readonly deliveryId: WebhookDeliveryId;\n    readonly event: WebhookEventOf<K>;\n    readonly receivedAt: number;\n}',
   },
   {
+    name: 'VoiceAudioRef',
+    declaration: 'export type VoiceAudioRef = AttachmentId;',
+  },
+  {
     name: 'WebBootBatch',
     declaration: 'export interface WebBootBatch {\n    phase: WebBootBatchPhase;\n    url: string;\n    rev: string;\n    entries: string[];\n}',
   },
   {
     name: 'WebBootBatchPhase',
     declaration: 'export type WebBootBatchPhase = \'bootstrap\' | \'application\';',
-  },
-  {
-    name: 'VoiceAudioRef',
-    declaration: 'export type VoiceAudioRef = AttachmentId;',
   },
   {
     name: 'WebBootEntry',

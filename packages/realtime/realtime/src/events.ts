@@ -1,8 +1,10 @@
 /**
  * Additive `voice/*` extension to `SessionEventMap` for the realtime voice conversation
- * capability. Every event carries `ignorable: true` in its envelope so existing readers
- * treat unknown voice events as no-ops rather than refusing the log; existing readers that
- * do not load `dsh-realtime` see a gap-free text-only reconstruction.
+ * capability. The events are required-on-read members of the map: the generated
+ * `KNOWN_SESSION_EVENT_TYPES` set regenerates from the merged map, and a reader that
+ * lacks `dsh-realtime` refuses a log containing them instead of silently dropping
+ * evidence (the [fail-closed vocabulary
+ * rule](../../../../.agents/notes/implemented/simplification/2026-08-25-fail-closed-session-event-vocabulary.md)).
  *
  * These events are NOT surface events: the bridge tool (`tool-voice`) is the single
  * writer of `user/message` for voice and the only place where voice evidence becomes

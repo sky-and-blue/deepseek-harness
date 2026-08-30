@@ -1,28 +1,44 @@
+---
+description: "实时语音会话能力族：如何打开实时 provider seam、选择 provider，并通过桥接 Consumer 把转写接入 agent 循环。"
+kind: "package-group"
+---
+
 # realtime/ — 实时语音会话能力
 
 [English](README.md) | 中文
 
-实时语音会话能力家族。seam（`ctx.realtime`）拥有会话生命周期、转写 / 打断 / 关闭事件词汇，以及与 [`ctx.web`](../web/web/README.zh.md) 共享的 provider 选择语义。Providers 实现 [`RealtimeProvider`](./realtime/src/types.ts) 契约；桥接工具（`tool-voice`）通过 `agent.followup()` 把 ASR 转写喂入既有 agent 循环，而**不修改** `agent-loop`。音频字节从不驻留在本 group——它们承载于 `ctx.attachments`，通过 `VoiceAudioRef`（品牌化的 `AttachmentId`）被引用。
+## 概述
 
-本 MVP 发布两个包。其余三个（`realtime-openai-realtime/`、`host-realtime-transport/`、`client-realtime-chat-node/`）是 Phase 2 / 3 的后续工作，命名见 [seam Agent Note](../../.agents/notes/implemented/architecture/2026-08-29-realtime-voice-capability-seam.zh.md)；MVP 阶段测试用 `packages/realtime/tool-voice/tests/fixtures/mock-realtime-provider.ts` 中的 `MockRealtimeProvider` 替代首个 provider，桥接测试用真实 Cordis context、真实 `RealtimeRegistry`、真实 `ToolRuntime` 来覆盖完整的模型可见流程，不需要线协议。
+`realtime/` 家族为 agent 提供实时语音会话：`ctx.realtime` 是 Service Definition seam，`tool-voice` 是注册模型可见工具的桥接 Consumer。音频字节承载于 `ctx.attachments`，通过 `VoiceAudioRef` 引用；桥接工具把 ASR 转写送入 `agent.followup()` 而不改动 `agent-loop`。当你需要 provider 无关的实时语音会话 seam 时选择本家族：MVP 发布一个 Service Definition 与一个桥接工具，自带一个测试用 `MockRealtimeProvider`，并计划三个后续 Provider / 传输 / Chat node 包。边界：尚未发布生产 Provider——在 Provider 包落地前 `voice_start` 会以 `REALTIME_PROVIDER_UNAVAILABLE` 失败。
 
-| Package | Role | ctx key |
+## 目录
+
+- [包](#packages)
+- [相关文档](#related-documentation)
+- [开发备注](#dev-note)
+
+-----
+
+<a id="packages"></a>
+## 包
+
+MVP 发布一个 Service Definition seam 与一个桥接 Consumer；下表列出每个直接包及 cordis 接口面。
+
+| 包 | 角色 | ctx 键 |
 |---|---|---|
-| [`realtime/`](./realtime/README.zh.md) | Service Definition — `ctx.realtime` registry, session lifecycle, transcript / barge-in / close events | `ctx.realtime` |
-| [`tool-voice/`](./tool-voice/README.zh.md) | Consumer — `voice_start` / `voice_stop` model-facing tools, bridges transcripts to `agent.followup()` | (registers on `ctx.tools`) |
+| [`realtime/`](realtime/README.zh.md) | Service Definition — `ctx.realtime` provider 注册表、会话生命周期、转写 / 打断 / 关闭事件 | `ctx.realtime` |
+| [`tool-voice/`](tool-voice/README.zh.md) | Consumer — `voice_start` / `voice_stop` 模型可见工具，把 ASR 转写桥入 `agent.followup()` | 注册到 `ctx.tools` |
 
-Consumers depend only on `dsh-realtime` (the Service Definition) and never on a specific provider; this is enforced by `verify-package-paths` and the lint that forbids a `packages/*/*/src/**` import from a sibling group.
+<a id="related-documentation"></a>
+## 相关文档
 
-## Decision references
+先从子系统页了解 seam 约定，再看记录 `voice/*` 会话事件词汇的两份 Agent Note。
 
-The seam topology, the bridge-mode contract, and the additive `voice/*` session-event extension are recorded in two Agent Notes (2026-08-29); a third note covering the bridge-mode semantics lands in the follow-up that adds the first provider:
+- [实时语音会话子系统](../../docs/subsystems/realtime.zh.md)——provider / 会话约定、音频传输与生成的 `ctx.realtime` API。
+- [实时语音能力 seam](../../.agents/notes/implemented/architecture/2026-08-29-realtime-voice-capability-seam.zh.md)——五包拆分、附件复用、不改 `agent-loop` 的桥接模式。
+- [语音会话事件映射](../../.agents/notes/implemented/architecture/2026-08-29-voice-session-event-map.zh.md)——六个 required-on-read 的 `voice/*` 事件、`VoiceAudioRef = AttachmentId` 与桥接工具单一写入者不变量。
 
-- [`2026-08-29-realtime-voice-capability-seam`](../../.agents/notes/implemented/architecture/2026-08-29-realtime-voice-capability-seam.zh.md) — five-package split, attachment reuse, bridge mode without loop changes
-- [`2026-08-29-voice-session-event-map`](../../.agents/notes/implemented/architecture/2026-08-29-voice-session-event-map.zh.md) — six `voice/*` events with `ignorable: true`, `VoiceAudioRef = AttachmentId`, single-writer bridge invariant
-- (planned) `2026-08-29-voice-bridge-mode` — transcript-to-followup bridge, barge-in coordination with `agent.cancel`, `source: { kind: 'voice' }`
+<a id="dev-note"></a>
+## 开发备注
 
-Selection semantics mirror `ctx.web`: configured id wins if registered and `available()`; otherwise the lone registered usable provider; otherwise one of four stable error codes (`REALTIME_PROVIDER_CONFIGURED_MISSING` / `_CONFIGURED_UNAVAILABLE` / `_AMBIGUOUS` / `_UNAVAILABLE`).
-
-## Lifecycle
-
-A voice session is opened by `tool-voice` through `ctx.realtime.start({ agent, mode, audio })`. The seam resolves a provider at call time, hands the agent and audio options to `provider.start()`, and returns a `RealtimeSession` whose event subscribers (`onTranscript`, `onBargeIn`, `onError`, `onClose`) are the only place providers surface post-start failures. The bridge tool persists each subscriber callback into `voice/*` session events and bridges transcripts into `user/message` events; `SESSION_FORMAT_VERSION` does not bump for the additive `voice/*` vocabulary.
+无。

@@ -1051,7 +1051,7 @@ Source: [`packages/core/session/src/types.ts:249`](../packages/core/session/src/
 'voice/assistant-chunk': VoiceAssistantChunkEvent
 ```
 
-Source: [`packages/realtime/realtime/src/events.ts:140`](../packages/realtime/realtime/src/events.ts)
+Source: [`packages/realtime/realtime/src/events.ts:142`](../packages/realtime/realtime/src/events.ts)
 
 <a id="voiceassistant-message--log-only"></a>
 
@@ -1062,7 +1062,7 @@ Source: [`packages/realtime/realtime/src/events.ts:140`](../packages/realtime/re
 'voice/assistant-message': VoiceAssistantMessageEvent
 ```
 
-Source: [`packages/realtime/realtime/src/events.ts:142`](../packages/realtime/realtime/src/events.ts)
+Source: [`packages/realtime/realtime/src/events.ts:144`](../packages/realtime/realtime/src/events.ts)
 
 <a id="voicesession-end--log-only"></a>
 
@@ -1073,7 +1073,7 @@ Source: [`packages/realtime/realtime/src/events.ts:142`](../packages/realtime/re
 'voice/session-end': VoiceSessionEndEvent
 ```
 
-Source: [`packages/realtime/realtime/src/events.ts:134`](../packages/realtime/realtime/src/events.ts)
+Source: [`packages/realtime/realtime/src/events.ts:136`](../packages/realtime/realtime/src/events.ts)
 
 <a id="voicesession-start--log-only"></a>
 
@@ -1084,7 +1084,7 @@ Source: [`packages/realtime/realtime/src/events.ts:134`](../packages/realtime/re
 'voice/session-start': VoiceSessionStartEvent
 ```
 
-Source: [`packages/realtime/realtime/src/events.ts:132`](../packages/realtime/realtime/src/events.ts)
+Source: [`packages/realtime/realtime/src/events.ts:134`](../packages/realtime/realtime/src/events.ts)
 
 <a id="voiceuser-chunk--log-only"></a>
 
@@ -1095,7 +1095,7 @@ Source: [`packages/realtime/realtime/src/events.ts:132`](../packages/realtime/re
 'voice/user-chunk': VoiceUserChunkEvent
 ```
 
-Source: [`packages/realtime/realtime/src/events.ts:136`](../packages/realtime/realtime/src/events.ts)
+Source: [`packages/realtime/realtime/src/events.ts:138`](../packages/realtime/realtime/src/events.ts)
 
 <a id="voiceuser-interrupt--log-only"></a>
 
@@ -1106,7 +1106,7 @@ Source: [`packages/realtime/realtime/src/events.ts:136`](../packages/realtime/re
 'voice/user-interrupt': VoiceUserInterruptEvent
 ```
 
-Source: [`packages/realtime/realtime/src/events.ts:144`](../packages/realtime/realtime/src/events.ts)
+Source: [`packages/realtime/realtime/src/events.ts:146`](../packages/realtime/realtime/src/events.ts)
 
 <a id="voiceuser-turn--log-only"></a>
 
@@ -1117,7 +1117,7 @@ Source: [`packages/realtime/realtime/src/events.ts:144`](../packages/realtime/re
 'voice/user-turn': VoiceUserTurnEvent
 ```
 
-Source: [`packages/realtime/realtime/src/events.ts:138`](../packages/realtime/realtime/src/events.ts)
+Source: [`packages/realtime/realtime/src/events.ts:140`](../packages/realtime/realtime/src/events.ts)
 
 ### `web/*`
 
